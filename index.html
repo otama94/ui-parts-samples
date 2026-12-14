@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI部品の見本（★1）</title>
+<style>
+  /* =========================================================
+     全体の見た目
+     ========================================================= */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+    background: #f4f5f7; color: #1f2328;
+    width: 390px; height: 844px; overflow: hidden; position: relative;
+    -webkit-user-select: none; user-select: none;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* ===== App bar（画面上部の帯） ===== */
+  .app-bar {
+    position: absolute; top: 0; left: 0; right: 0; height: 56px; background: #fff;
+    border-bottom: 1px solid #e3e5e8; display: flex; align-items: center; padding: 0 8px 0 16px; z-index: 3;
+  }
+  .app-bar .title { font-weight: 700; font-size: 18px; flex: 1; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: none; background: transparent;
+    font-size: 20px; display: inline-flex; align-items: center; justify-content: center; color: #374151;
+  }
+  .icon-btn:active { background: #eef0f3; }
+  .search-input {
+    flex: 1; height: 38px; border-radius: 999px; border: none; background: #eef0f3;
+    padding: 0 14px; font-size: 15px; font-family: inherit; outline: none;
+  }
+
+  /* ===== 画面（スクリーン）の入れ物 ===== */
+  .screen { position: absolute; top: 56px; bottom: 72px; left: 0; right: 0; overflow: hidden; }
+
+  /* ===== Tabs（画面上部のタブ） ===== */
+  .tabs { display: flex; background: #fff; border-bottom: 1px solid #e3e5e8; height: 44px; position: relative; z-index: 2; }
+  .tabs .t { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #6b7280; position: relative; }
+  .tabs .t.active { color: #2563eb; font-weight: 700; }
+  .tabs .t.active::after { content: ""; position: absolute; bottom: 0; left: 25%; right: 25%; height: 3px; border-radius: 3px; background: #2563eb; }
+
+  /* ===== 中身（Pull to Refresh で動く部分） ===== */
+  .scroller { padding: 14px 16px; position: relative; z-index: 1; transition: transform .25s ease; }
+
+  /* ===== Card（四角い枠のまとまり） ===== */
+  .card { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.07); margin-bottom: 16px; }
+  .card .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .card .head .k { font-weight: 700; }
+  .card .head .v { font-size: 20px; font-weight: 700; color: #2563eb; }
+
+  /* ===== Progress indicator（進み具合のバー） ===== */
+  .progress { height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+  .progress .bar { height: 100%; width: 0; background: #2563eb; border-radius: 999px; transition: width .8s ease; }
+
+  /* ===== Button（ボタン） ===== */
+  .btn { border: none; border-radius: 999px; padding: 11px 18px; font-size: 15px; font-weight: 700; background: #2563eb; color: #fff; }
+  .btn.block { width: 100%; }
+  .btn.ghost { background: transparent; color: #2563eb; }
+  .btn.danger { background: #dc2626; }
+
+  /* ===== List（縦の一覧） ===== */
+  .section-title { font-size: 13px; color: #6b7280; font-weight: 700; margin: 0 4px 8px; }
+  .list { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.07); }
+  .row { display: flex; align-items: center; padding: 12px 8px 12px 16px; min-height: 62px; border-bottom: 1px solid #f0f1f3; }
+  .row:last-child { border-bottom: none; }
+  .row .main { flex: 1; }
+  .row .name { font-weight: 700; font-size: 15px; }
+  .row .sub { font-size: 12.5px; color: #6b7280; margin-top: 2px; }
+  .row .chev { color: #9ca3af; font-size: 18px; padding-right: 8px; }
+  .row.new { animation: flash 1.2s ease; }
+  @keyframes flash { from { background: #fff7cc; } to { background: #fff; } }
+
+  /* ===== Menu（一時的に出る選択肢） ===== */
+  .menu {
+    position: absolute; top: 50px; right: 10px; width: 190px; background: #fff; border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 6px 0; z-index: 30;
+    transform-origin: top right; transform: scale(.85); opacity: 0; pointer-events: none; transition: transform .15s, opacity .15s;
+  }
+  .menu.show { transform: scale(1); opacity: 1; pointer-events: auto; }
+  .menu div { padding: 12px 16px; font-size: 15px; }
+
+  /* ===== 入力画面（Text field / Select / Radio / Checkbox） ===== */
+  .form { padding: 18px 16px; }
+  .field { margin-bottom: 20px; }
+  .field > .lbl { font-size: 13px; font-weight: 700; color: #4b5563; margin-bottom: 8px; }
+  .text-field {
+    width: 100%; height: 48px; border: 1.5px solid #c9ccd1; border-radius: 10px; padding: 0 14px;
+    font-size: 16px; font-family: inherit; background: #fff; outline: none;
+  }
+  .text-field:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+  .select { position: relative; }
+  .select .box {
+    height: 48px; border: 1.5px solid #c9ccd1; border-radius: 10px; background: #fff;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 16px;
+  }
+  .select .box .arrow { color: #6b7280; transition: transform .15s; }
+  .select.open .box { border-color: #2563eb; }
+  .select.open .box .arrow { transform: rotate(180deg); }
+  .select .options {
+    position: absolute; left: 0; right: 0; top: 54px; background: #fff; border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.16); z-index: 20; overflow: hidden;
+    opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .15s, transform .15s;
+  }
+  .select.open .options { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .select .options div { padding: 12px 14px; font-size: 15px; }
+  .select .options div.sel { color: #2563eb; font-weight: 700; background: #eff4ff; }
+  .choice { display: flex; width: fit-content; align-items: center; gap: 10px; padding: 8px 0; font-size: 15px; }
+  .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #9ca3af; position: relative; }
+  .radio.on { border-color: #2563eb; }
+  .radio.on::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #2563eb; }
+  .checkbox { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #9ca3af; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 900; }
+  .checkbox.on { background: #2563eb; border-color: #2563eb; }
+  .checkbox.on::after { content: "✓"; }
+  .radios { display: flex; gap: 28px; }
+
+  /* ===== Switch（オン・オフ切替） ===== */
+  .switch { width: 52px; height: 32px; border-radius: 999px; background: #c9ccd1; position: relative; transition: background .2s; flex-shrink: 0; }
+  .switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s;
+  }
+  .switch.on { background: #22c55e; }
+  .switch.on::after { transform: translateX(20px); }
+
+  /* ===== Settings（設定画面） ===== */
+  .settings { padding: 14px 16px; }
+  .settings .group { margin-bottom: 18px; }
+  .settings .row { min-height: 54px; padding-right: 14px; }
+  .settings .val { color: #6b7280; font-size: 14px; margin-right: 6px; }
+
+  /* ===== グラフ画面（飾り） ===== */
+  .chart { display: flex; align-items: flex-end; gap: 14px; height: 200px; padding: 10px 6px 0; }
+  .chart .b { flex: 1; background: #93b4f8; border-radius: 6px 6px 0 0; position: relative; }
+  .chart .b span { position: absolute; bottom: -22px; left: 0; right: 0; text-align: center; font-size: 11px; color: #6b7280; }
+
+  /* ===== Spinner（くるくる回る読み込み表示） ===== */
+  .loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #6b7280; font-size: 13px; background: #f4f5f7; z-index: 5; }
+  .spinner { width: 36px; height: 36px; border-radius: 50%; border: 4px solid #d1d5db; border-top-color: #2563eb; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== Pull to Refresh（引っぱって更新） ===== */
+  .ptr { position: absolute; top: 44px; left: 0; right: 0; height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #6b7280; font-size: 13px; pointer-events: none; }
+  .ptr .spinner { width: 22px; height: 22px; border-width: 3px; animation: none; }
+  .ptr.spinning .spinner { animation: spin .7s linear infinite; }
+
+  /* ===== Navigation bar / Tab bar（画面下のタブ）と Badge ===== */
+  .tab-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 72px; background: #fff; border-top: 1px solid #e3e5e8; display: flex; z-index: 3; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: #6b7280; }
+  .tab .icon { font-size: 22px; line-height: 1; position: relative; }
+  .tab.active { color: #2563eb; font-weight: 700; }
+  .badge {
+    position: absolute; top: -6px; right: -12px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: #ef4444; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    border: 2px solid #fff; transition: transform .2s;
+  }
+  .badge.gone { transform: scale(0); }
+
+  /* ===== Toast（自動で消える短い通知） ===== */
+  .toast {
+    position: absolute; left: 50%; bottom: 96px; transform: translate(-50%, 20px); background: #323232; color: #fff;
+    padding: 12px 20px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .25s, transform .25s; z-index: 40; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ===== Dialog（確認ウィンドウ） ===== */
+  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
+  .scrim.show { opacity: 1; pointer-events: auto; }
+  .dialog {
+    position: absolute; left: 50%; top: 50%; width: 300px; background: #fff; border-radius: 20px; padding: 22px; z-index: 51;
+    transform: translate(-50%, -50%) scale(.9); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .dialog.show { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+  .dialog h2 { font-size: 18px; margin-bottom: 8px; }
+  .dialog p { color: #4b5563; font-size: 14px; line-height: 1.6; margin-bottom: 18px; }
+  .dialog .actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* ===== Notification（スマホの通知のイメージ） ===== */
+  .notif {
+    position: absolute; top: 10px; left: 10px; right: 10px; background: rgba(250,250,252,.97); border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.22); padding: 12px 14px; display: flex; gap: 12px; align-items: center; z-index: 60;
+    transform: translateY(-130%); transition: transform .35s cubic-bezier(.2,.9,.3,1.1);
+  }
+  .notif.show { transform: translateY(0); }
+  .notif .appicon { width: 40px; height: 40px; border-radius: 10px; background: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .notif .meta { font-size: 12px; color: #6b7280; }
+  .notif .msg { font-size: 14.5px; font-weight: 700; margin-top: 2px; }
+
+  /* =========================================================
+     記事用：部品名の吹き出しラベル
+     薄い黄色の四角＋部品を指す「とんがり」
+     ========================================================= */
+  .label {
+    position: absolute; z-index: 100; pointer-events: none;
+    background: #FFF4BF; border: 2px solid #C99700; color: #3D2E00;
+    font-size: 14px; font-weight: 700; letter-spacing: .02em; line-height: 1.3;
+    padding: 7px 14px; border-radius: 10px; white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0,0,0,.12);
+    display: none;                     /* フェードさせず、一瞬で出し入れする（GIFで文字が薄く写らないように） */
+  }
+  .label.show { display: block; }
+  /* とんがり：枠線の色の三角（::before）の上に、塗りの色の三角（::after）を少しずらして重ねる。
+     どちらも吹き出しの外側に出すので、文字にかぶらない */
+  .label::before, .label::after { content: ""; position: absolute; width: 0; height: 0; border-style: solid; border-color: transparent; }
+  .label[data-place="top"]::before    { top: 100%;    left: calc(var(--tail) - 9px); border-width: 9px 9px 0 9px; border-top-color: #C99700; }
+  .label[data-place="top"]::after     { top: calc(100% - 1px); left: calc(var(--tail) - 7px); border-width: 7px 7px 0 7px; border-top-color: #FFF4BF; }
+  .label[data-place="bottom"]::before { bottom: 100%; left: calc(var(--tail) - 9px); border-width: 0 9px 9px 9px; border-bottom-color: #C99700; }
+  .label[data-place="bottom"]::after  { bottom: calc(100% - 1px); left: calc(var(--tail) - 7px); border-width: 0 7px 7px 7px; border-bottom-color: #FFF4BF; }
+  .label[data-place="left"]::before   { left: 100%;   top: calc(var(--tail) - 9px); border-width: 9px 0 9px 9px; border-left-color: #C99700; }
+  .label[data-place="left"]::after    { left: calc(100% - 1px); top: calc(var(--tail) - 7px); border-width: 7px 0 7px 7px; border-left-color: #FFF4BF; }
+  .label[data-place="right"]::before  { right: 100%;  top: calc(var(--tail) - 9px); border-width: 9px 9px 9px 0; border-right-color: #C99700; }
+  .label[data-place="right"]::after   { right: calc(100% - 1px); top: calc(var(--tail) - 7px); border-width: 7px 7px 7px 0; border-right-color: #FFF4BF; }
+</style>
+</head>
+<body>
+
+  <!-- ===== App bar：記録画面用（通常） ===== -->
+  <header class="app-bar" id="barHome">
+    <div class="title">筋トレ記録</div>
+    <button class="icon-btn" id="searchBtn" aria-label="検索">🔍</button>
+    <button class="icon-btn" id="menuBtn" aria-label="メニュー">⋮</button>
+  </header>
+  <!-- App bar：検索中 -->
+  <header class="app-bar hidden" id="barSearch">
+    <input class="search-input" id="searchInput" placeholder="種目を検索">
+    <button class="icon-btn" id="searchClose" aria-label="閉じる">✕</button>
+  </header>
+  <!-- App bar：その他の画面（戻るボタン付き） -->
+  <header class="app-bar hidden" id="barSub">
+    <button class="icon-btn" id="backBtn" aria-label="戻る">←</button>
+    <div class="title" id="subTitle" style="margin-left:4px">記録を追加</div>
+  </header>
+
+  <!-- Menu（⋮ で開く） -->
+  <div class="menu" id="menu">
+    <div>並び替え</div><div>データを書き出す</div><div>ヘルプ</div>
+  </div>
+
+  <!-- ===== 画面1：記録（ホーム） ===== -->
+  <main class="screen" id="screen-home">
+    <nav class="tabs" id="tabs">
+      <div class="t active" data-period="today">今日</div>
+      <div class="t" data-period="week">今週</div>
+      <div class="t" data-period="month">今月</div>
+    </nav>
+    <div class="ptr" id="ptr"><div class="spinner"></div><span id="ptrText">引っぱって更新</span></div>
+    <div class="scroller" id="scroller">
+      <section class="card" id="card">
+        <div class="head"><span class="k" id="goalTitle">今日の目標</span><span class="v" id="goalValue">3 / 4 種目</span></div>
+        <div class="progress" id="progress"><div class="bar" id="progressBar"></div></div>
+        <button class="btn block" id="addBtn">＋ 記録を追加</button>
+      </section>
+      <div class="section-title" id="listTitle">今日の種目</div>
+      <div class="list" id="list"></div>
+    </div>
+  </main>
+
+  <!-- ===== 画面2：記録を追加（入力フォーム） ===== -->
+  <main class="screen hidden" id="screen-add" style="background:#fff">
+    <div class="form">
+      <div class="field">
+        <div class="lbl">種目名</div>
+        <input class="text-field" id="nameInput" placeholder="例：ベンチプレス">
+      </div>
+      <div class="field">
+        <div class="lbl">部位</div>
+        <div class="select" id="partSelect">
+          <div class="box" id="partBox"><span id="partValue">胸</span><span class="arrow">▾</span></div>
+          <div class="options" id="partOptions">
+            <div class="sel">胸</div><div>背中</div><div>脚</div><div>肩</div><div>腕</div>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="lbl">重さの単位</div>
+        <div class="radios" id="radios">
+          <label class="choice" id="unitKg"><span class="radio on"></span>kg</label>
+          <label class="choice" id="unitLb"><span class="radio"></span>lb（ポンド）</label>
+        </div>
+      </div>
+      <div class="field" id="checks">
+        <div class="lbl">オプション</div>
+        <label class="choice" id="chkWarmup"><span class="checkbox"></span>ウォームアップのセットを含む</label>
+        <label class="choice" id="chkBest"><span class="checkbox"></span>自己ベストとして記録</label>
+      </div>
+      <button class="btn block" id="saveBtn">保存</button>
+    </div>
+  </main>
+
+  <!-- ===== 画面3：グラフ ===== -->
+  <main class="screen hidden" id="screen-graph">
+    <div class="scroller">
+      <section class="card">
+        <div class="head"><span class="k">ベンチプレスの推移</span><span class="v">60kg</span></div>
+        <div class="chart">
+          <div class="b" style="height:45%"><span>9月</span></div><div class="b" style="height:55%"><span>10月</span></div>
+          <div class="b" style="height:70%"><span>11月</span></div><div class="b" style="height:85%;background:#2563eb"><span>12月</span></div>
+        </div>
+        <div style="height:26px"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===== 画面4：履歴（開くと読み込み中→一覧） ===== -->
+  <main class="screen hidden" id="screen-history">
+    <div class="loading hidden" id="loading"><div class="spinner"></div>読み込み中…</div>
+    <div class="scroller">
+      <div class="section-title">最近のトレーニング</div>
+      <div class="list">
+        <div class="row"><div class="main"><div class="name">12/14（月）胸の日</div><div class="sub">ベンチプレス ほか2種目</div></div><span class="chev">›</span></div>
+        <div class="row"><div class="main"><div class="name">12/12（土）脚の日</div><div class="sub">スクワット ほか3種目</div></div><span class="chev">›</span></div>
+        <div class="row"><div class="main"><div class="name">12/10（木）背中の日</div><div class="sub">デッドリフト ほか2種目</div></div><span class="chev">›</span></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== 画面5：設定 ===== -->
+  <main class="screen hidden" id="screen-settings">
+    <div class="settings" id="settingsBody">
+      <div class="group">
+        <div class="section-title">通知</div>
+        <div class="list">
+          <div class="row"><div class="main"><div class="name">休憩タイマーの通知</div><div class="sub">休憩が終わったら知らせる</div></div><div class="switch" id="switch"></div></div>
+          <div class="row" id="testNotif"><div class="main"><div class="name">通知をテストする</div></div><span class="chev">›</span></div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="section-title">表示</div>
+        <div class="list">
+          <div class="row"><div class="main"><div class="name">重さの単位</div></div><span class="val">kg</span><span class="chev">›</span></div>
+          <div class="row"><div class="main"><div class="name">テーマ</div></div><span class="val">ライト</span><span class="chev">›</span></div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="section-title">その他</div>
+        <div class="list">
+          <div class="row"><div class="main"><div class="name">データのバックアップ</div></div><span class="chev">›</span></div>
+          <div class="row"><div class="main"><div class="name">バージョン</div></div><span class="val">1.0.0</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== Navigation bar / Tab bar（画面下のタブ） ===== -->
+  <nav class="tab-bar" id="tabBar">
+    <div class="tab active" data-screen="home"><span class="icon">🏋️</span>記録</div>
+    <div class="tab" data-screen="graph"><span class="icon">📈</span>グラフ</div>
+    <div class="tab" data-screen="history"><span class="icon">📅<span class="badge" id="badge">2</span></span>履歴</div>
+    <div class="tab" data-screen="settings"><span class="icon">⚙️</span>設定</div>
+  </nav>
+
+  <div class="toast" id="toast">保存しました</div>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="dialog" id="dialog">
+    <h2>記録を削除しますか？</h2>
+    <p id="dialogText">この記録を削除します。この操作は取り消せません。</p>
+    <div class="actions">
+      <button class="btn ghost" id="cancelBtn">キャンセル</button>
+      <button class="btn danger" id="okBtn">削除</button>
+    </div>
+  </div>
+
+  <div class="notif" id="notif">
+    <div class="appicon">🏋️</div>
+    <div><div class="meta">筋トレ記録 ・ たった今</div><div class="msg">休憩終了！次のセットを始めましょう</div></div>
+  </div>
+
+  <div class="label" id="label"></div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  // =========================================================
+  // データ（タブごとの目標と一覧）
+  // =========================================================
+  const DATA = {
+    today: { title: "今日の目標", done: 3, goal: 4, unit: "種目", listTitle: "今日の種目", rows: [
+      { name: "ベンチプレス", sub: "60kg × 8回 × 3セット" },
+      { name: "スクワット",   sub: "80kg × 5回 × 3セット" },
+      { name: "デッドリフト", sub: "100kg × 5回 × 1セット" },
+    ]},
+    week: { title: "今週の目標", done: 3, goal: 5, unit: "回", listTitle: "今週のトレーニング", rows: [
+      { name: "12/14（月）胸の日",   sub: "ベンチプレス ほか2種目" },
+      { name: "12/12（土）脚の日",   sub: "スクワット ほか3種目" },
+      { name: "12/10（木）背中の日", sub: "デッドリフト ほか2種目" },
+    ]},
+    month: { title: "今月の目標", done: 9, goal: 20, unit: "回", listTitle: "今月のまとめ", rows: [
+      { name: "第2週", sub: "3回・合計 12種目" },
+      { name: "第1週", sub: "4回・合計 15種目" },
+      { name: "11月の最終週", sub: "2回・合計 7種目" },
+    ]},
+  };
+  let period = "today";
+
+  // 記録画面（カード・一覧）を描き直す
+  function renderHome() {
+    const d = DATA[period];
+    $("goalTitle").textContent = d.title;
+    $("goalValue").textContent = `${d.done} / ${d.goal} ${d.unit}`;
+    $("progressBar").style.width = Math.min(100, d.done / d.goal * 100) + "%";
+    $("listTitle").textContent = d.listTitle;
+    const q = $("searchInput").value.trim();
+    $("list").innerHTML = d.rows
+      .filter((r) => !q || r.name.includes(q))
+      .map((r, i) => `<div class="row${r.isNew ? " new" : ""}" data-i="${i}">
+          <div class="main"><div class="name">${r.name}</div><div class="sub">${r.sub}</div></div>
+          ${period === "today" ? `<button class="icon-btn trash" aria-label="削除">🗑️</button>` : `<span class="chev">›</span>`}
+        </div>`).join("");
+    d.rows.forEach((r) => (r.isNew = false));
+  }
+
+  // =========================================================
+  // 画面の切り替え（下のタブ・戻るボタン）
+  // =========================================================
+  const TITLES = { add: "記録を追加", graph: "グラフ", history: "履歴", settings: "設定" };
+  function showScreen(name) {
+    document.querySelectorAll(".screen").forEach((s) => s.classList.add("hidden"));
+    $("screen-" + name).classList.remove("hidden");
+    $("barHome").classList.toggle("hidden", name !== "home");
+    $("barSearch").classList.add("hidden");
+    $("barSub").classList.toggle("hidden", name === "home");
+    $("backBtn").classList.toggle("hidden", name !== "add");
+    $("subTitle").textContent = TITLES[name] || "";
+    $("tabBar").classList.toggle("hidden", name === "add");
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.screen === name));
+    closeMenu();
+    if (name === "history") {
+      // Badge：見たら消える ／ Spinner：少しの間「読み込み中」
+      $("badge").classList.add("gone");
+      $("loading").classList.remove("hidden");
+      setTimeout(() => $("loading").classList.add("hidden"), 1500);
+    }
+  }
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => showScreen(t.dataset.screen)));
+  $("backBtn").addEventListener("click", () => showScreen("home"));
+
+  // ===== Tabs（今日・今週・今月） =====
+  document.querySelectorAll(".tabs .t").forEach((t) => t.addEventListener("click", () => {
+    document.querySelectorAll(".tabs .t").forEach((x) => x.classList.toggle("active", x === t));
+    period = t.dataset.period; renderHome();
+  }));
+
+  // ===== Button：「＋記録を追加」で入力画面へ =====
+  $("addBtn").addEventListener("click", () => showScreen("add"));
+
+  // ===== Menu：⋮ で開く、ほかの場所を押すと閉じる =====
+  function closeMenu() { $("menu").classList.remove("show"); }
+  $("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); $("menu").classList.toggle("show"); });
+  document.addEventListener("click", (e) => { if (!e.target.closest("#menu")) closeMenu(); });
+
+  // ===== Search：🔍 で検索欄に切り替え、入力した文字で一覧を絞り込む =====
+  $("searchBtn").addEventListener("click", () => {
+    $("barHome").classList.add("hidden"); $("barSearch").classList.remove("hidden"); $("searchInput").focus();
+  });
+  $("searchClose").addEventListener("click", () => {
+    $("searchInput").value = ""; renderHome();
+    $("barSearch").classList.add("hidden"); $("barHome").classList.remove("hidden");
+  });
+  $("searchInput").addEventListener("input", renderHome);
+
+  // ===== Icon button（🗑）→ Dialog =====
+  let deleteIndex = null;
+  $("list").addEventListener("click", (e) => {
+    const btn = e.target.closest(".trash"); if (!btn) return;
+    deleteIndex = Number(btn.closest(".row").dataset.i);
+    $("dialogText").textContent = `「${DATA.today.rows[deleteIndex].name}」の記録を削除します。この操作は取り消せません。`;
+    $("scrim").classList.add("show"); $("dialog").classList.add("show");
+  });
+  function closeDialog() { $("scrim").classList.remove("show"); $("dialog").classList.remove("show"); }
+  $("cancelBtn").addEventListener("click", closeDialog);
+  $("scrim").addEventListener("click", closeDialog);
+  $("okBtn").addEventListener("click", () => { DATA.today.rows.splice(deleteIndex, 1); renderHome(); closeDialog(); });
+
+  // ===== Select（部位を選ぶ） =====
+  $("partBox").addEventListener("click", (e) => { e.stopPropagation(); $("partSelect").classList.toggle("open"); });
+  document.querySelectorAll("#partOptions div").forEach((o) => o.addEventListener("click", () => {
+    document.querySelectorAll("#partOptions div").forEach((x) => x.classList.toggle("sel", x === o));
+    $("partValue").textContent = o.textContent; $("partSelect").classList.remove("open");
+  }));
+  document.addEventListener("click", (e) => { if (!e.target.closest("#partSelect")) $("partSelect").classList.remove("open"); });
+
+  // ===== Radio button（1つだけ選べる） =====
+  document.querySelectorAll("#radios .choice").forEach((c) => c.addEventListener("click", () => {
+    document.querySelectorAll("#radios .radio").forEach((r) => r.classList.remove("on"));
+    c.querySelector(".radio").classList.add("on");
+  }));
+
+  // ===== Checkbox（いくつでも選べる） =====
+  document.querySelectorAll("#checks .choice").forEach((c) => c.addEventListener("click", (e) => {
+    e.preventDefault(); c.querySelector(".checkbox").classList.toggle("on");
+  }));
+
+  // ===== 保存 → 記録画面に戻り、Toast を出し、Progress indicator を進める =====
+  $("saveBtn").addEventListener("click", () => {
+    const name = $("nameInput").value.trim() || "インクラインベンチプレス";
+    period = "today";
+    document.querySelectorAll(".tabs .t").forEach((x) => x.classList.toggle("active", x.dataset.period === "today"));
+    showScreen("home");
+    renderHome();                                  // まず保存前の状態で表示
+    setTimeout(() => {
+      DATA.today.rows.push({ name, sub: `${$("partValue").textContent}・記録したばかり`, isNew: true });
+      DATA.today.done += 1;
+      renderHome();                                // 少し遅らせて、バーが伸びる様子を見せる
+      showToast("保存しました");
+    }, 250);
+  });
+
+  // ===== Toast：表示して2秒後に自動で消す =====
+  function showToast(text) {
+    $("toast").textContent = text; $("toast").classList.add("show");
+    setTimeout(() => $("toast").classList.remove("show"), 2000);
+  }
+
+  // ===== Switch =====
+  $("switch").addEventListener("click", () => $("switch").classList.toggle("on"));
+
+  // ===== Notification：上から通知が下りてきて、3秒後に戻る =====
+  function showNotification() {
+    $("notif").classList.add("show");
+    setTimeout(() => $("notif").classList.remove("show"), 3000);
+  }
+  $("testNotif").addEventListener("click", showNotification);
+
+  // ===== Pull to Refresh：下に引っぱって離すと更新 =====
+  let startY = null, pulled = 0;
+  const scroller = $("scroller");
+  $("screen-home").addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button, .tabs")) return;  // ボタンやタブを押したときは引っぱり扱いにしない
+    startY = e.clientY; scroller.style.transition = "none";
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (startY === null) return;
+    pulled = Math.max(0, Math.min(90, (e.clientY - startY) * 0.6));
+    scroller.style.transform = `translateY(${pulled}px)`;
+    $("ptrText").textContent = pulled > 60 ? "離して更新" : "引っぱって更新";
+    $("ptr").querySelector(".spinner").style.transform = `rotate(${pulled * 4}deg)`;
+  });
+  window.addEventListener("pointerup", () => {
+    if (startY === null) return;
+    startY = null; scroller.style.transition = "";
+    if (pulled > 60) {
+      scroller.style.transform = "translateY(56px)";
+      $("ptr").classList.add("spinning"); $("ptrText").textContent = "更新中…";
+      setTimeout(() => { $("ptr").classList.remove("spinning"); scroller.style.transform = ""; $("ptrText").textContent = "引っぱって更新"; }, 1200);
+    } else {
+      scroller.style.transform = "";
+    }
+    pulled = 0;
+  });
+
+  // =========================================================
+  // 記事用：吹き出しラベル
+  //   showLabel("部品名", "#対象のid", "top" | "bottom" | "left" | "right")
+  //   対象の上下左右に吹き出しを出し、とんがりを対象の中心に向ける
+  // =========================================================
+  function showLabel(text, selector, place = "top") {
+    const t = document.querySelector(selector).getBoundingClientRect();
+    const L = $("label");
+    L.textContent = text; L.dataset.place = place;
+    L.classList.add("show");                      // 大きさを測るために先に表示する
+    const w = L.offsetWidth, h = L.offsetHeight, gap = 13;
+    const cx = t.left + t.width / 2, cy = t.top + t.height / 2;
+    let x, y;
+    if (place === "top")    { x = cx - w / 2;    y = t.top - h - gap; }
+    if (place === "bottom") { x = cx - w / 2;    y = t.bottom + gap; }
+    if (place === "left")   { x = t.left - w - gap; y = cy - h / 2; }
+    if (place === "right")  { x = t.right + gap; y = cy - h / 2; }
+    // 画面からはみ出さないように寄せる（とんがりは対象を指したまま）
+    x = Math.max(8, Math.min(390 - w - 8, x));
+    y = Math.max(8, Math.min(844 - h - 8, y));
+    L.style.left = x + "px"; L.style.top = y + "px";
+    const tail = (place === "top" || place === "bottom") ? cx - x : cy - y;
+    L.style.setProperty("--tail", Math.max(14, Math.min((place === "top" || place === "bottom" ? w : h) - 14, tail)) + "px");
+    L.classList.add("show");
+  }
+  function hideLabel() { $("label").classList.remove("show"); }
+
+  // ===== 最初の表示（URLの ?screen=add などで始める画面を選べる） =====
+  renderHome();
+  showScreen(new URLSearchParams(location.search).get("screen") || "home");
+  $("badge").classList.remove("gone");
+</script>
+</body>
+</html>
